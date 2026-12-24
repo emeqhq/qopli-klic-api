@@ -1,0 +1,157 @@
+# KLIC B2B REST API, testomgeving (ETO). Bron: docs/partners/klic/.
+#
+# Zet de variabelen in http/http-client.private.env.json (staat in .gitignore) en
+# commit nooit echte waarden. Testmeldingen in de ETO geven geen factuur.
+
+### 1. Inloggen. Open deze URL in de browser. De code in de redirect is 30 seconden geldig.
+# Weigert het Kadaster de login, probeer het dan met &client_secret={{client_secret}} erbij.
+# https://authorization.kadaster.nl/auth/oauth/v2/authorize?response_type=code&client_id={{client_id}}&redirect_uri={{redirect_uri}}&scope=klic.eto.b2baanvraag&state={{state}}
+
+### 2. Code inwisselen
+POST https://authorization.kadaster.nl/auth/oauth/v2/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id={{client_id}}&client_secret={{client_secret}}&grant_type=authorization_code&code={{code}}&redirect_uri={{redirect_uri}}
+
+### 3. Verversen. Bewaar ook de nieuwe refresh_token.
+POST https://authorization.kadaster.nl/auth/oauth/v2/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id={{client_id}}&client_secret={{client_secret}}&grant_type=refresh_token&refresh_token={{refresh_token}}
+
+### 4a. Oriëntatieverzoek in het testgebied bij Best. Verwacht: 202 met postId en pollUrl.
+# De aanvrager moet kloppen met de ingelogde gebruiker en de gegevens bij het Kadaster.
+# locatie_bag_id is het id van het verblijfsobject, aanvrager_bag_id dat van het adres.
+POST https://service10.kadaster.nl/klic/ntd/aanvragen/v1/gebiedsinformatieaanvragen
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "bestelling": { "postId": "{{$uuid}}" },
+  "gebiedsinformatieAanvragen": [
+    {
+      "aanvrager": {
+        "contactpersoon": {
+          "naam": "{{aanvrager_naam}}",
+          "telefoon": "{{aanvrager_telefoon}}",
+          "email": "{{aanvrager_email}}"
+        },
+        "organisatie": {
+          "naam": ["{{aanvrager_bedrijf}}"],
+          "kvkNummer": "{{aanvrager_kvk}}",
+          "bezoekAdres": {
+            "BAGid": "{{aanvrager_bag_id}}",
+            "openbareRuimteNaam": "{{aanvrager_straat}}",
+            "huisnummer": "{{aanvrager_huisnummer}}",
+            "woonplaatsNaam": "{{aanvrager_plaats}}",
+            "postcode": "{{aanvrager_postcode}}",
+            "landcode": "http://publications.europa.eu/resource/authority/country/NLD"
+          },
+          "relatienummer": "{{relatienummer_10_cijfers}}"
+        }
+      },
+      "referentie": "Testmelding orientatie",
+      "aanvraagSoort": "http://definities.geostandaarden.nl/imkl2015/id/waarde/AanvraagSoortValue/orientatieverzoek",
+      "soortWerkzaamheden": [
+        "http://definities.geostandaarden.nl/imkl2015/id/waarde/SoortWerkzaamhedenValue/proefsleuvenGraven"
+      ],
+      "locatieWerkzaamheden": {
+        "BAGid": "{{locatie_bag_id}}",
+        "openbareRuimteNaam": "{{locatie_straat}}",
+        "huisnummer": "{{locatie_huisnummer}}",
+        "woonplaatsNaam": "{{locatie_plaats}}",
+        "postcode": "{{locatie_postcode}}",
+        "landcode": "http://publications.europa.eu/resource/authority/country/NLD"
+      },
+      "orientatiePolygoon": {
+        "type": "Polygon",
+        "crs": { "type": "name", "properties": { "name": "EPSG:28992" } },
+        "coordinates": [[[154755, 388295], [154755, 387836], [155200, 387836], [155200, 388295], [154755, 388295]]]
+      }
+    }
+  ]
+}
+
+### 4b. Graafmelding in het testgebied bij Best. start_datum (jjjj-mm-dd) is morgen of later.
+POST https://service10.kadaster.nl/klic/ntd/aanvragen/v1/gebiedsinformatieaanvragen
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "bestelling": { "postId": "{{$uuid}}" },
+  "gebiedsinformatieAanvragen": [
+    {
+      "aanvrager": {
+        "contactpersoon": {
+          "naam": "{{aanvrager_naam}}",
+          "telefoon": "{{aanvrager_telefoon}}",
+          "email": "{{aanvrager_email}}"
+        },
+        "organisatie": {
+          "naam": ["{{aanvrager_bedrijf}}"],
+          "kvkNummer": "{{aanvrager_kvk}}",
+          "bezoekAdres": {
+            "BAGid": "{{aanvrager_bag_id}}",
+            "openbareRuimteNaam": "{{aanvrager_straat}}",
+            "huisnummer": "{{aanvrager_huisnummer}}",
+            "woonplaatsNaam": "{{aanvrager_plaats}}",
+            "postcode": "{{aanvrager_postcode}}",
+            "landcode": "http://publications.europa.eu/resource/authority/country/NLD"
+          },
+          "relatienummer": "{{relatienummer_10_cijfers}}"
+        }
+      },
+      "referentie": "Testmelding graaf",
+      "opdrachtgever": {
+        "contactpersoon": {
+          "naam": "{{opdrachtgever_naam}}",
+          "telefoon": "{{opdrachtgever_telefoon}}",
+          "email": "{{opdrachtgever_email}}"
+        },
+        "organisatie": {
+          "naam": ["{{opdrachtgever_bedrijf}}"],
+          "bezoekAdres": {
+            "BAGid": "{{opdrachtgever_bag_id}}",
+            "openbareRuimteNaam": "{{opdrachtgever_straat}}",
+            "huisnummer": "{{opdrachtgever_huisnummer}}",
+            "woonplaatsNaam": "{{opdrachtgever_plaats}}",
+            "postcode": "{{opdrachtgever_postcode}}",
+            "landcode": "http://publications.europa.eu/resource/authority/country/NLD"
+          }
+        }
+      },
+      "aanvraagSoort": "http://definities.geostandaarden.nl/imkl2015/id/waarde/AanvraagSoortValue/graafmelding",
+      "soortWerkzaamheden": [
+        "http://definities.geostandaarden.nl/imkl2015/id/waarde/SoortWerkzaamhedenValue/proefsleuvenGraven"
+      ],
+      "locatieWerkzaamheden": {
+        "BAGid": "{{locatie_bag_id}}",
+        "openbareRuimteNaam": "{{locatie_straat}}",
+        "huisnummer": "{{locatie_huisnummer}}",
+        "woonplaatsNaam": "{{locatie_plaats}}",
+        "postcode": "{{locatie_postcode}}",
+        "landcode": "http://publications.europa.eu/resource/authority/country/NLD"
+      },
+      "startDatum": "{{start_datum}}",
+      "eindDatum": "{{eind_datum}}",
+      "graafPolygoon": {
+        "type": "Polygon",
+        "crs": { "type": "name", "properties": { "name": "EPSG:28992" } },
+        "coordinates": [[[154755, 388295], [154755, 387836], [155200, 387836], [155200, 388295], [154755, 388295]]]
+      }
+    }
+  ]
+}
+
+### 5. Resultaat. Gebruik de pollUrl uit het antwoord, bouw hem niet zelf op.
+GET {{poll_url}}
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### 6. Levering met downloadlink
+GET https://service10.kadaster.nl/klic/ntd/aanvragen/v1/gebiedsinformatieleveringen?giAanvraagId={{gi_aanvraag_id}}
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### 7. Zip downloaden, eerst zonder token
+GET {{gi_levering_url}}

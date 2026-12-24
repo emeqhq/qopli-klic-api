@@ -1,0 +1,222 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Emeq\KlicApi;
+
+use Emeq\KlicApi\Auth\AuthConnector;
+use Emeq\KlicApi\Auth\OAuthAuthenticator;
+use Emeq\KlicApi\Contracts\KlicCredentialResolver;
+use Emeq\KlicApi\Contracts\TokenStore;
+use Emeq\KlicApi\Data\AanvraagResultaat;
+use Emeq\KlicApi\Data\AccessToken;
+use Emeq\KlicApi\Data\IngediendeAanvraag;
+use Emeq\KlicApi\Data\Levering;
+use Emeq\KlicApi\Enums\Environment;
+use Emeq\KlicApi\Exceptions\ApiException;
+use Emeq\KlicApi\Exceptions\KlicException;
+use Emeq\KlicApi\Exceptions\TransportException;
+use Emeq\KlicApi\Http\KlicConnector;
+use Emeq\KlicApi\Http\Request\DownloadLevering;
+use Emeq\KlicApi\Http\Request\GetLeveringen;
+use Emeq\KlicApi\Http\Request\GetResultaat;
+use Emeq\KlicApi\Http\Request\SubmitAanvraag;
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
+use Illuminate\Contracts\Config\Repository as Config;
+use JsonException;
+use Psr\Http\Message\StreamInterface;
+use Saloon\Exceptions\Request\FatalRequestException;
+use Saloon\Http\Auth\TokenAuthenticator;
+use Saloon\Http\Request;
+use Saloon\Http\Response;
+use SensitiveParameter;
+
+/**
+ * Hoofd-client voor de KLIC B2B-aanvraag en -levering.
+ */
+class Klic
+{
+    public function __construct(
+        private readonly KlicCredentialResolver $resolver,
+        private readonly TokenStore $tokenStore,
+        private readonly AuthConnector $authConnector,
+        private readonly CacheFactory $cacheFactory,
+        private readonly Config $config,
+    ) {
+    }
+
+    /**
+     * De login-URL voor de browser van de gebruiker; de host bewaart en controleert de state.
+     * De Kadaster-docs tonen `client_secret` in de URL. Zet `$includeClientSecret` alleen aan als
+     * het Kadaster de login zonder weigert: een URL belandt in browsergeschiedenis en logs.
+     */
+    public function authorizeUrl(string $state, bool $includeClientSecret = false): string
+    {
+        $credentials = $this->resolver->resolve();
+
+        return AuthConnector::BASE_URL . '/authorize?' . http_build_query([
+            'response_type' => 'code',
+            'client_id'     => $credentials->clientId,
+            ...($includeClientSecret ? ['client_secret' => $credentials->clientSecret()] : []),
+            'redirect_uri' => $credentials->redirectUri,
+            'scope'        => $this->environment()->scope(),
+            'state'        => $state,
+        ], '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /**
+     * Wisselt de code in voor de eerste tokenbundle. Slaat niets op: dat doet de host.
+     */
+    public function exchangeAuthorizationCode(#[SensitiveParameter] string $code): AccessToken
+    {
+        return $this->authConnector->exchangeCode($this->resolver->resolve(), $code);
+    }
+
+    public function authenticator(): OAuthAuthenticator
+    {
+        return new OAuthAuthenticator(
+            credentials: $this->resolver->resolve(),
+            tokenStore: $this->tokenStore,
+            authConnector: $this->authConnector,
+            cacheFactory: $this->cacheFactory,
+            lockStore: $this->config->get('klic.cache.lock_store'),
+            safetyMarginSeconds: (int) $this->config->get('klic.cache.ttl_safety_margin'),
+        );
+    }
+
+    /**
+     * Dient een aanvraag in. Het Kadaster verwerkt een `bestelling.postId` maar één keer, dus
+     * na een TransportException mag dezelfde aanvraag met hetzelfde postId opnieuw.
+     *
+     * @param  array<string, mixed>  $aanvraag
+     *
+     * @throws KlicException
+     */
+    public function submit(#[SensitiveParameter] array $aanvraag): IngediendeAanvraag
+    {
+        $response = $this->send(new SubmitAanvraag($aanvraag), 'aanvraag');
+        $body     = $this->decode($response);
+
+        if (202 !== $response->status()) {
+            throw ApiException::fromResponse('aanvraag', $response->status(), $body);
+        }
+
+        if ( ! is_string($body['postId'] ?? null) || ! is_string($body['pollUrl'] ?? null)) {
+            throw KlicException::unexpectedResponse('aanvraag', 'geen postId of pollUrl');
+        }
+
+        return new IngediendeAanvraag($body['postId'], $body['pollUrl']);
+    }
+
+    /**
+     * Haalt het validatieresultaat op. Null: de aanvraag is (nog) niet bekend.
+     *
+     * @throws KlicException
+     */
+    public function resultaat(string $pollUrl): ?AanvraagResultaat
+    {
+        $body = $this->get(new GetResultaat($pollUrl), 'resultaat');
+
+        return null === $body ? null : AanvraagResultaat::fromResponse($body);
+    }
+
+    /**
+     * Haalt de leveringen van één aanvraag op. Null: de productie is nog niet gestart of het
+     * id is onbekend. Lege lijst: de productie loopt.
+     *
+     * @return list<Levering>|null
+     *
+     * @throws KlicException
+     */
+    public function leveringen(string $giAanvraagId): ?array
+    {
+        $body = $this->get(new GetLeveringen($giAanvraagId), 'leveringen');
+
+        if (null === $body) {
+            return null;
+        }
+
+        if ( ! is_array($body['gebiedsinformatieLeveringen'] ?? null)) {
+            throw KlicException::unexpectedResponse('leveringen', 'geen lijst met leveringen');
+        }
+
+        $leveringen = [];
+
+        foreach ($body['gebiedsinformatieLeveringen'] as $item) {
+            $leveringen[] = Levering::fromResponse($item);
+        }
+
+        return $leveringen;
+    }
+
+    /**
+     * Downloadt de zip van een levering. Of het token nodig is staat niet in de documentatie:
+     * eerst zonder, en alleen op de API-host na 401 of 403 nog één keer met.
+     *
+     * @throws KlicException
+     */
+    public function downloadLevering(#[SensitiveParameter] string $giLeveringUrl): StreamInterface
+    {
+        $request  = new DownloadLevering($giLeveringUrl);
+        $response = $this->send($request, 'download', withToken: false);
+
+        if (in_array($response->status(), [401, 403], true) && KadasterUrl::API_HOST === KadasterUrl::host($giLeveringUrl)) {
+            $response = $this->send($request, 'download');
+        }
+
+        if (200 !== $response->status()) {
+            throw ApiException::fromResponse('download', $response->status(), $this->decode($response));
+        }
+
+        $zip = $response->stream();
+
+        if ('PK' !== $zip->read(2)) {
+            throw KlicException::unexpectedResponse('download', 'geen zipbestand');
+        }
+
+        $zip->rewind();
+
+        return $zip;
+    }
+
+    private function get(Request $request, string $operation): mixed
+    {
+        $response = $this->send($request, $operation);
+
+        return match ($response->status()) {
+            200     => $this->decode($response) ?? '',
+            404     => null,
+            default => throw ApiException::fromResponse($operation, $response->status(), $this->decode($response)),
+        };
+    }
+
+    /**
+     * Haalt het token vóór de Saloon-pijplijn op: een fout daarbinnen draagt de aanvraag in de trace.
+     */
+    private function send(#[SensitiveParameter] Request $request, string $operation, bool $withToken = true): Response
+    {
+        $connector = new KlicConnector(
+            $this->environment(),
+            (int) $this->config->get('download' === $operation ? 'klic.http.download_timeout' : 'klic.http.timeout'),
+            $withToken ? new TokenAuthenticator($this->authenticator()->token()->accessToken()) : null,
+        );
+
+        try {
+            return $connector->send($request);
+        } catch (FatalRequestException $e) {
+            throw TransportException::during($operation, $e);
+        } catch (JsonException) {
+            throw new KlicException('De aanvraag is niet als JSON te versturen; er is niets verstuurd.');
+        }
+    }
+
+    private function decode(Response $response): mixed
+    {
+        return json_decode($response->body(), true);
+    }
+
+    private function environment(): Environment
+    {
+        return Environment::from((string) $this->config->get('klic.environment'));
+    }
+}
