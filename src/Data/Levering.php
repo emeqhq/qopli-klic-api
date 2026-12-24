@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Data;
+namespace Qopli\KlicApi\Data;
 
-use Emeq\KlicApi\Exceptions\KlicException;
+use Qopli\KlicApi\Exceptions\KlicException;
 use SensitiveParameter;
 use SensitiveParameterValue;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Data;
+namespace Qopli\KlicApi\Data;
 
 /**
  * Id van één aangenomen aanvraag; `positienummer` onderscheidt de delen van een tracémelding.

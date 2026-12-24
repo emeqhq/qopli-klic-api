@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Contracts;
+namespace Qopli\KlicApi\Contracts;
 
-use Emeq\KlicApi\Data\KlicCredentials;
+use Qopli\KlicApi\Data\KlicCredentials;
 
 /**
  * Levert de KlicCredentials voor de huidige request/job/command. De host

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Exceptions;
+namespace Qopli\KlicApi\Exceptions;
 
 use Saloon\Exceptions\Request\FatalRequestException;
 use SensitiveParameter;

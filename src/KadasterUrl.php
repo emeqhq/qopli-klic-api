@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi;
+namespace Qopli\KlicApi;
 
 use SensitiveParameter;
 

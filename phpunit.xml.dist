@@ -16,7 +16,7 @@
     backupStaticProperties="false"
 >
     <testsuites>
-        <testsuite name="emeq/klic-api Test Suite">
+        <testsuite name="qopli/klic-api Test Suite">
             <directory>tests</directory>
         </testsuite>
     </testsuites>

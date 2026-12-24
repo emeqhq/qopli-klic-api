@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Enums;
+namespace Qopli\KlicApi\Enums;
 
 /**
  * KLIC-omgeving voor grondroerders. `Test` is de Externe Test Omgeving (ETO).

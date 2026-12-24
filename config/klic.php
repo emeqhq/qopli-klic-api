@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Configuratie voor emeq/klic-api.
+ * Configuratie voor qopli/klic-api.
  */
 return [
 

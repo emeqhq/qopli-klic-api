@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Enums;
+namespace Qopli\KlicApi\Enums;
 
 /**
  * Waarden van `status` op de pollUrl (GIA-POST-API v0.89, tabblad POLL-Response messages).

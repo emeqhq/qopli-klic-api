@@ -1,4 +1,4 @@
-# emeq/klic-api
+# qopli/klic-api
 
 Dunne Laravel-SDK voor de KLIC B2B REST API van het Kadaster: een aanvraag
 indienen, het validatieresultaat ophalen en de levering downloaden. HTTP,

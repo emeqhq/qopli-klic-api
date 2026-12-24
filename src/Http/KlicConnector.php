@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Http;
+namespace Qopli\KlicApi\Http;
 
-use Emeq\KlicApi\Enums\Environment;
+use Qopli\KlicApi\Enums\Environment;
 use Saloon\Contracts\Authenticator;
 use Saloon\Http\Connector;
 

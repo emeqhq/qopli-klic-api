@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Auth;
+namespace Qopli\KlicApi\Auth;
 
-use Emeq\KlicApi\Data\KlicCredentials;
+use Qopli\KlicApi\Data\KlicCredentials;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Exceptions;
+namespace Qopli\KlicApi\Exceptions;
 
 /**
  * Fout bij inloggen of verversen. `requiresReconsent` is alleen true als het Kadaster

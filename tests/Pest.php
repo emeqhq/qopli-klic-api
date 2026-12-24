@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Emeq\KlicApi\Contracts\KlicCredentialResolver;
-use Emeq\KlicApi\Contracts\TokenStore;
-use Emeq\KlicApi\Data\AccessToken;
-use Emeq\KlicApi\Klic;
-use Emeq\KlicApi\Tests\Support\FakeCredentialResolver;
-use Emeq\KlicApi\Tests\Support\RecordingTokenStore;
-use Emeq\KlicApi\Tests\TestCase;
 use Illuminate\Support\Facades\Cache;
+use Qopli\KlicApi\Contracts\KlicCredentialResolver;
+use Qopli\KlicApi\Contracts\TokenStore;
+use Qopli\KlicApi\Data\AccessToken;
+use Qopli\KlicApi\Klic;
+use Qopli\KlicApi\Tests\Support\FakeCredentialResolver;
+use Qopli\KlicApi\Tests\Support\RecordingTokenStore;
+use Qopli\KlicApi\Tests\TestCase;
 use Saloon\Http\Faking\MockClient;
 
 const CLIENT_SECRET = 'fake-client-secret';

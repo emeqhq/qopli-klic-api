@@ -1,15 +1,15 @@
 {
-    "name": "emeq/klic-api",
+    "name": "qopli/klic-api",
     "description": "Thin Laravel SDK voor de Kadaster KLIC B2B-aanvraag en -levering: OAuth2 authorization_code met roterende refresh-tokens en Saloon v4.",
     "keywords": [
-        "emeq",
+        "qopli",
         "laravel",
         "kadaster",
         "klic",
         "saloon",
         "api-client"
     ],
-    "homepage": "https://github.com/emeqhq/emeq-klic-api",
+    "homepage": "https://github.com/emeqhq/qopli-klic-api",
     "license": "MIT",
     "authors": [
         {
@@ -39,12 +39,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Emeq\\KlicApi\\": "src/"
+            "Qopli\\KlicApi\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Emeq\\KlicApi\\Tests\\": "tests/"
+            "Qopli\\KlicApi\\Tests\\": "tests/"
         }
     },
     "scripts": {
@@ -65,7 +65,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Emeq\\KlicApi\\KlicServiceProvider"
+                "Qopli\\KlicApi\\KlicServiceProvider"
             ]
         }
     },

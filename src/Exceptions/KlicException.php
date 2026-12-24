@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Exceptions;
+namespace Qopli\KlicApi\Exceptions;
 
 use RuntimeException;
 
 /**
- * Basis-exception voor elke fout uit emeq/klic-api. Draagt nooit tokens, secrets of URL's.
+ * Basis-exception voor elke fout uit qopli/klic-api. Draagt nooit tokens, secrets of URL's.
  */
 class KlicException extends RuntimeException
 {

@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi;
+namespace Qopli\KlicApi;
 
-use Emeq\KlicApi\Auth\AuthConnector;
-use Emeq\KlicApi\Auth\OAuthAuthenticator;
-use Emeq\KlicApi\Contracts\KlicCredentialResolver;
-use Emeq\KlicApi\Contracts\TokenStore;
-use Emeq\KlicApi\Data\AanvraagResultaat;
-use Emeq\KlicApi\Data\AccessToken;
-use Emeq\KlicApi\Data\IngediendeAanvraag;
-use Emeq\KlicApi\Data\Levering;
-use Emeq\KlicApi\Enums\Environment;
-use Emeq\KlicApi\Exceptions\ApiException;
-use Emeq\KlicApi\Exceptions\KlicException;
-use Emeq\KlicApi\Exceptions\TransportException;
-use Emeq\KlicApi\Http\KlicConnector;
-use Emeq\KlicApi\Http\Request\DownloadLevering;
-use Emeq\KlicApi\Http\Request\GetLeveringen;
-use Emeq\KlicApi\Http\Request\GetResultaat;
-use Emeq\KlicApi\Http\Request\SubmitAanvraag;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Config\Repository as Config;
 use JsonException;
 use Psr\Http\Message\StreamInterface;
+use Qopli\KlicApi\Auth\AuthConnector;
+use Qopli\KlicApi\Auth\OAuthAuthenticator;
+use Qopli\KlicApi\Contracts\KlicCredentialResolver;
+use Qopli\KlicApi\Contracts\TokenStore;
+use Qopli\KlicApi\Data\AanvraagResultaat;
+use Qopli\KlicApi\Data\AccessToken;
+use Qopli\KlicApi\Data\IngediendeAanvraag;
+use Qopli\KlicApi\Data\Levering;
+use Qopli\KlicApi\Enums\Environment;
+use Qopli\KlicApi\Exceptions\ApiException;
+use Qopli\KlicApi\Exceptions\KlicException;
+use Qopli\KlicApi\Exceptions\TransportException;
+use Qopli\KlicApi\Http\KlicConnector;
+use Qopli\KlicApi\Http\Request\DownloadLevering;
+use Qopli\KlicApi\Http\Request\GetLeveringen;
+use Qopli\KlicApi\Http\Request\GetResultaat;
+use Qopli\KlicApi\Http\Request\SubmitAanvraag;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Request;

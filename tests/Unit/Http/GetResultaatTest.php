@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Emeq\KlicApi\Enums\AanvraagStatus;
-use Emeq\KlicApi\Exceptions\ApiException;
-use Emeq\KlicApi\Exceptions\KlicException;
-use Emeq\KlicApi\Http\Request\GetResultaat;
+use Qopli\KlicApi\Enums\AanvraagStatus;
+use Qopli\KlicApi\Exceptions\ApiException;
+use Qopli\KlicApi\Exceptions\KlicException;
+use Qopli\KlicApi\Http\Request\GetResultaat;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Emeq\KlicApi\Contracts\KlicCredentialResolver;
-use Emeq\KlicApi\Klic;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Qopli\KlicApi\Contracts\KlicCredentialResolver;
+use Qopli\KlicApi\Klic;
 
 it('defaults to the test environment', function (): void {
     expect(config('klic.environment'))->toBe('test');

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Data;
+namespace Qopli\KlicApi\Data;
 
 use InvalidArgumentException;
 use SensitiveParameter;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Tests;
+namespace Qopli\KlicApi\Tests;
 
-use Emeq\KlicApi\KlicServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
+use Qopli\KlicApi\KlicServiceProvider;
 
 class TestCase extends Orchestra
 {

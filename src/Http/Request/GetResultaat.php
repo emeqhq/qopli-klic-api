@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Http\Request;
+namespace Qopli\KlicApi\Http\Request;
 
-use Emeq\KlicApi\Exceptions\KlicException;
-use Emeq\KlicApi\KadasterUrl;
+use Qopli\KlicApi\Exceptions\KlicException;
+use Qopli\KlicApi\KadasterUrl;
 use Saloon\Enums\Method;
 use Saloon\Http\Request;
 

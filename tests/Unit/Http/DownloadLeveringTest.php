@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Emeq\KlicApi\Exceptions\ApiException;
-use Emeq\KlicApi\Exceptions\KlicException;
-use Emeq\KlicApi\Http\Request\DownloadLevering;
+use Qopli\KlicApi\Exceptions\ApiException;
+use Qopli\KlicApi\Exceptions\KlicException;
+use Qopli\KlicApi\Http\Request\DownloadLevering;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 

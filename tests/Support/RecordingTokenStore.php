@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Tests\Support;
+namespace Qopli\KlicApi\Tests\Support;
 
 use Closure;
-use Emeq\KlicApi\Contracts\TokenStore;
-use Emeq\KlicApi\Data\AccessToken;
-use Emeq\KlicApi\Data\KlicCredentials;
+use Qopli\KlicApi\Contracts\TokenStore;
+use Qopli\KlicApi\Data\AccessToken;
+use Qopli\KlicApi\Data\KlicCredentials;
 
 /**
  * In-memory TokenStore die elke put() bewaart en per get() een parallelle winnaar kan simuleren.

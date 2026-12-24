@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Exceptions;
+namespace Qopli\KlicApi\Exceptions;
 
-use Emeq\KlicApi\Data\ResponseField;
-use Emeq\KlicApi\Data\Validatiemelding;
+use Qopli\KlicApi\Data\ResponseField;
+use Qopli\KlicApi\Data\Validatiemelding;
 use SensitiveParameter;
 
 /**

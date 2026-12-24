@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Auth;
+namespace Qopli\KlicApi\Auth;
 
 use DateTimeImmutable;
-use Emeq\KlicApi\Data\AccessToken;
-use Emeq\KlicApi\Data\KlicCredentials;
-use Emeq\KlicApi\Exceptions\AuthenticationException;
-use Emeq\KlicApi\Exceptions\TransportException;
+use Qopli\KlicApi\Data\AccessToken;
+use Qopli\KlicApi\Data\KlicCredentials;
+use Qopli\KlicApi\Exceptions\AuthenticationException;
+use Qopli\KlicApi\Exceptions\TransportException;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Http\Connector;
 use Saloon\Http\Request;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Tests\Support;
+namespace Qopli\KlicApi\Tests\Support;
 
-use Emeq\KlicApi\Contracts\KlicCredentialResolver;
-use Emeq\KlicApi\Data\KlicCredentials;
+use Qopli\KlicApi\Contracts\KlicCredentialResolver;
+use Qopli\KlicApi\Data\KlicCredentials;
 
 final class FakeCredentialResolver implements KlicCredentialResolver
 {

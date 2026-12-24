@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use Emeq\KlicApi\Auth\AuthConnector;
-use Emeq\KlicApi\Auth\OAuthAuthenticator;
-use Emeq\KlicApi\Auth\RefreshTokenRequest;
-use Emeq\KlicApi\Data\AccessToken;
-use Emeq\KlicApi\Exceptions\AuthenticationException;
-use Emeq\KlicApi\Http\Request\GetLeveringen;
-use Emeq\KlicApi\Tests\Support\FakeCredentialResolver;
-use Emeq\KlicApi\Tests\Support\RecordingTokenStore;
 use Illuminate\Contracts\Cache\Factory;
 use Illuminate\Support\Facades\Cache;
+use Qopli\KlicApi\Auth\AuthConnector;
+use Qopli\KlicApi\Auth\OAuthAuthenticator;
+use Qopli\KlicApi\Auth\RefreshTokenRequest;
+use Qopli\KlicApi\Data\AccessToken;
+use Qopli\KlicApi\Exceptions\AuthenticationException;
+use Qopli\KlicApi\Http\Request\GetLeveringen;
+use Qopli\KlicApi\Tests\Support\FakeCredentialResolver;
+use Qopli\KlicApi\Tests\Support\RecordingTokenStore;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 

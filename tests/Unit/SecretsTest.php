@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-use Emeq\KlicApi\Auth\AuthorizationCodeRequest;
-use Emeq\KlicApi\Auth\RefreshTokenRequest;
-use Emeq\KlicApi\Data\Levering;
-use Emeq\KlicApi\Exceptions\ApiException;
-use Emeq\KlicApi\Exceptions\AuthenticationException;
-use Emeq\KlicApi\Exceptions\KlicException;
-use Emeq\KlicApi\Exceptions\TransportException;
-use Emeq\KlicApi\Http\Request\DownloadLevering;
-use Emeq\KlicApi\Http\Request\GetLeveringen;
-use Emeq\KlicApi\Http\Request\SubmitAanvraag;
-use Emeq\KlicApi\Klic;
-use Emeq\KlicApi\Tests\Support\FakeCredentialResolver;
-use Emeq\KlicApi\Tests\Support\RecordingTokenStore;
 use GuzzleHttp\Exception\ConnectException;
+use Qopli\KlicApi\Auth\AuthorizationCodeRequest;
+use Qopli\KlicApi\Auth\RefreshTokenRequest;
+use Qopli\KlicApi\Data\Levering;
+use Qopli\KlicApi\Exceptions\ApiException;
+use Qopli\KlicApi\Exceptions\AuthenticationException;
+use Qopli\KlicApi\Exceptions\KlicException;
+use Qopli\KlicApi\Exceptions\TransportException;
+use Qopli\KlicApi\Http\Request\DownloadLevering;
+use Qopli\KlicApi\Http\Request\GetLeveringen;
+use Qopli\KlicApi\Http\Request\SubmitAanvraag;
+use Qopli\KlicApi\Klic;
+use Qopli\KlicApi\Tests\Support\FakeCredentialResolver;
+use Qopli\KlicApi\Tests\Support\RecordingTokenStore;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;

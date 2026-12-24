@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Emeq\KlicApi\Auth\AuthorizationCodeRequest;
-use Emeq\KlicApi\Exceptions\AuthenticationException;
-use Emeq\KlicApi\Tests\Support\RecordingTokenStore;
+use Qopli\KlicApi\Auth\AuthorizationCodeRequest;
+use Qopli\KlicApi\Exceptions\AuthenticationException;
+use Qopli\KlicApi\Tests\Support\RecordingTokenStore;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 

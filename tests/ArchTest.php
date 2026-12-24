@@ -7,9 +7,9 @@ arch('it will not use debugging functions')
     ->each->not->toBeUsed();
 
 arch('strict types declared everywhere')
-    ->expect('Emeq\KlicApi')
+    ->expect('Qopli\KlicApi')
     ->toUseStrictTypes();
 
 arch('the SDK never imports Hub models')
-    ->expect('Emeq\KlicApi')
+    ->expect('Qopli\KlicApi')
     ->not->toUse('App');

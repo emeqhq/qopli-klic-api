@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Auth;
+namespace Qopli\KlicApi\Auth;
 
-use Emeq\KlicApi\Contracts\TokenStore;
-use Emeq\KlicApi\Data\AccessToken;
-use Emeq\KlicApi\Data\KlicCredentials;
-use Emeq\KlicApi\Exceptions\AuthenticationException;
-use Emeq\KlicApi\Exceptions\KlicException;
-use Emeq\KlicApi\Exceptions\TransportException;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Qopli\KlicApi\Contracts\TokenStore;
+use Qopli\KlicApi\Data\AccessToken;
+use Qopli\KlicApi\Data\KlicCredentials;
+use Qopli\KlicApi\Exceptions\AuthenticationException;
+use Qopli\KlicApi\Exceptions\KlicException;
+use Qopli\KlicApi\Exceptions\TransportException;
 
 /**
  * Levert het access-token voor de interactieve login (authorization_code met roterend

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Emeq\KlicApi\Contracts;
+namespace Qopli\KlicApi\Contracts;
 
-use Emeq\KlicApi\Data\AccessToken;
-use Emeq\KlicApi\Data\KlicCredentials;
+use Qopli\KlicApi\Data\AccessToken;
+use Qopli\KlicApi\Data\KlicCredentials;
 
 /**
  * Persistence-seam voor de tokenbundle. De SDK bezit geen token-opslag.
