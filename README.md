@@ -31,6 +31,8 @@ if ($resultaat?->isRejected()) {
 
 if (AanvraagStatus::Aangenomen === $resultaat?->status) {
     foreach ($resultaat->giAanvraagIds as $id) {
+        $nummers = $klic->nummers($id->giAanvraagId); // velden zijn null tot de productie loopt
+
         foreach ($klic->leveringen($id->giAanvraagId) ?? [] as $levering) { // null: nog niet gestart, []: loopt
             if (null !== $levering->giLeveringUrl()) { // null bij een geraakt veiligheidsgebied
                 $zip = $klic->downloadLevering($levering->giLeveringUrl());
@@ -40,7 +42,7 @@ if (AanvraagStatus::Aangenomen === $resultaat?->status) {
 }
 ```
 
-`$aanvraag` is de JSON-body als array. De velden staan in de specificatie van het
+`$aanvraag` is een `Aanvraag`, of de JSON-body als array. De velden staan in de specificatie van het
 Kadaster, zie `docs/partners/klic/`. De SDK controleert de inhoud niet.
 
 `KLIC_ENVIRONMENT` is `test` (standaard) of `production`.

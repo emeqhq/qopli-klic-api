@@ -12,6 +12,8 @@ use Qopli\KlicApi\Auth\AuthConnector;
 use Qopli\KlicApi\Auth\OAuthAuthenticator;
 use Qopli\KlicApi\Contracts\KlicCredentialResolver;
 use Qopli\KlicApi\Contracts\TokenStore;
+use Qopli\KlicApi\Data\Aanvraag;
+use Qopli\KlicApi\Data\AanvraagNummers;
 use Qopli\KlicApi\Data\AanvraagResultaat;
 use Qopli\KlicApi\Data\AccessToken;
 use Qopli\KlicApi\Data\IngediendeAanvraag;
@@ -22,6 +24,7 @@ use Qopli\KlicApi\Exceptions\KlicException;
 use Qopli\KlicApi\Exceptions\TransportException;
 use Qopli\KlicApi\Http\KlicConnector;
 use Qopli\KlicApi\Http\Request\DownloadLevering;
+use Qopli\KlicApi\Http\Request\GetAanvraag;
 use Qopli\KlicApi\Http\Request\GetLeveringen;
 use Qopli\KlicApi\Http\Request\GetResultaat;
 use Qopli\KlicApi\Http\Request\SubmitAanvraag;
@@ -88,13 +91,13 @@ class Klic
      * Dient een aanvraag in. Het Kadaster verwerkt een `bestelling.postId` maar één keer, dus
      * na een TransportException mag dezelfde aanvraag met hetzelfde postId opnieuw.
      *
-     * @param  array<string, mixed>  $aanvraag
+     * @param  Aanvraag|array<string, mixed>  $aanvraag  een array gaat ongewijzigd mee
      *
      * @throws KlicException
      */
-    public function submit(#[SensitiveParameter] array $aanvraag): IngediendeAanvraag
+    public function submit(#[SensitiveParameter] Aanvraag|array $aanvraag): IngediendeAanvraag
     {
-        $response = $this->send(new SubmitAanvraag($aanvraag), 'aanvraag');
+        $response = $this->send(new SubmitAanvraag($aanvraag instanceof Aanvraag ? $aanvraag->toArray() : $aanvraag), 'aanvraag');
         $body     = $this->decode($response);
 
         if (202 !== $response->status()) {
@@ -118,6 +121,19 @@ class Klic
         $body = $this->get(new GetResultaat($pollUrl), 'resultaat');
 
         return null === $body ? null : AanvraagResultaat::fromResponse($body);
+    }
+
+    /**
+     * De nummers van een aangenomen aanvraag. Null: de aanvraag is (nog) niet bekend. Het Kadaster
+     * bewaart dit antwoord in een cache: wacht meer dan een minuut tussen twee aanroepen.
+     *
+     * @throws KlicException
+     */
+    public function nummers(string $giAanvraagId): ?AanvraagNummers
+    {
+        $body = $this->get(new GetAanvraag($giAanvraagId), 'aanvraaggegevens');
+
+        return null === $body ? null : AanvraagNummers::fromResponse($body);
     }
 
     /**

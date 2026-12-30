@@ -17,12 +17,15 @@ final readonly class AanvraagResultaat
     /**
      * @param  list<GiAanvraagId>  $giAanvraagIds
      * @param  list<Validatiemelding>  $validatiemeldingen
+     * @param  list<Netbeheerder>  $belanghebbendeNetbeheerders  bij een calamiteit
      */
     public function __construct(
         public string $postId,
         public AanvraagStatus $status,
         public array $giAanvraagIds,
         public array $validatiemeldingen,
+        #[SensitiveParameter]
+        public array $belanghebbendeNetbeheerders = [],
     ) {
     }
 
@@ -47,11 +50,18 @@ final readonly class AanvraagResultaat
             $giAanvraagIds[] = new GiAanvraagId($item['giAanvraagId'], ResponseField::text($item['positienummer'] ?? null, 'positienummer'));
         }
 
+        $netbeheerders = [];
+
+        foreach (ResponseField::objects($body['belanghebbendeNetbeheerders'] ?? null, 'belanghebbendeNetbeheerders') as $item) {
+            $netbeheerders[] = Netbeheerder::fromResponse($item);
+        }
+
         return new self(
             postId: $body['postId'],
             status: $status,
             giAanvraagIds: $giAanvraagIds,
             validatiemeldingen: Validatiemelding::listFrom($body),
+            belanghebbendeNetbeheerders: $netbeheerders,
         );
     }
 

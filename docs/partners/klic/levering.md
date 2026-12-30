@@ -30,6 +30,13 @@ Fouten (400, 401, 403) hebben een `FoutMelding`: `status`, `meldingCode`,
 `gebruikerMelding`, `ontwikkelaarMelding`. De SDK geeft `meldingCode` en
 `gebruikerMelding` door.
 
+## `GET /gebiedsinformatieAanvragen/{giAanvraagId}`
+
+Let op de hoofdletter A in het pad. Het antwoord herhaalt de hele aanvraag, met
+persoonsgegevens. De SDK leest alleen `klicMeldnummer` en `ordernummer`; die zijn er vanaf
+`giInProductie`. Het Kadaster gebruikt een cache: wacht meer dan een minuut tussen twee
+aanroepen.
+
 ## Zip downloaden
 
 `giLeveringUrl` is een link naar het zipbestand, 20 werkdagen geldig. Behandel hem als

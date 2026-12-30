@@ -2,6 +2,13 @@
 
 Alle noemenswaardige wijzigingen aan `qopli/klic-api`. Volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/) en [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- `Aanvraag` met `Partij`, `Contactpersoon`, `Adres`, `AanvraagSoort`, `SoortWerkzaamheden` en `Landcode`: bouwt de JSON-body. `Klic::submit()` neemt een `Aanvraag` of nog steeds een array.
+- `Klic::nummers()`: het KLIC-meldnummer en ordernummer van een aangenomen aanvraag.
+- `AanvraagResultaat::$belanghebbendeNetbeheerders`: wie te bellen bij een calamiteit.
+
 ## [0.2.0] - 2026-12-24
 
 ### Changed

@@ -5,13 +5,21 @@ declare(strict_types=1);
 use GuzzleHttp\Exception\ConnectException;
 use Qopli\KlicApi\Auth\AuthorizationCodeRequest;
 use Qopli\KlicApi\Auth\RefreshTokenRequest;
+use Qopli\KlicApi\Data\Aanvraag;
+use Qopli\KlicApi\Data\Adres;
+use Qopli\KlicApi\Data\Contactpersoon;
 use Qopli\KlicApi\Data\Levering;
+use Qopli\KlicApi\Data\Partij;
+use Qopli\KlicApi\Enums\AanvraagSoort;
+use Qopli\KlicApi\Enums\Landcode;
 use Qopli\KlicApi\Exceptions\ApiException;
 use Qopli\KlicApi\Exceptions\AuthenticationException;
 use Qopli\KlicApi\Exceptions\KlicException;
 use Qopli\KlicApi\Exceptions\TransportException;
 use Qopli\KlicApi\Http\Request\DownloadLevering;
+use Qopli\KlicApi\Http\Request\GetAanvraag;
 use Qopli\KlicApi\Http\Request\GetLeveringen;
+use Qopli\KlicApi\Http\Request\GetResultaat;
 use Qopli\KlicApi\Http\Request\SubmitAanvraag;
 use Qopli\KlicApi\Klic;
 use Qopli\KlicApi\Tests\Support\FakeCredentialResolver;
@@ -114,6 +122,22 @@ it('keeps secrets out of every exception', function (array $mocks, Closure $call
         ],
         fn (Klic $klic) => $klic->leveringen('gia-1'),
     ],
+    'unreadable numbers' => [
+        fn () => [
+            RefreshTokenRequest::class => MockResponse::make(tokenResponse()),
+            GetAanvraag::class         => MockResponse::make(['klicMeldnummer' => 17, 'aanvrager' => ['contactpersoon' => ['naam' => 'fake-access-in-answer']]]),
+        ],
+        fn (Klic $klic) => $klic->nummers('gia-1'),
+    ],
+    'unreadable netbeheerder' => [
+        fn () => [
+            RefreshTokenRequest::class => MockResponse::make(tokenResponse()),
+            GetResultaat::class        => MockResponse::make(['postId' => 'post-1', 'status' => 'Aangenomen', 'belanghebbendeNetbeheerders' => [
+                ['organisatieNaam' => 'X', 'belangen' => [['contactAanvraag' => ['naam' => 'fake-access-in-answer', 'telefoon' => 88]]]],
+            ]]),
+        ],
+        fn (Klic $klic) => $klic->resultaat('https://service10.kadaster.nl/klic/poll/1'),
+    ],
     'download times out' => [
         fn () => [DownloadLevering::class => timeout()],
         fn (Klic $klic) => $klic->downloadLevering(ZIP_URL),
@@ -165,6 +189,24 @@ it('keeps the aanvraag out of the trace', function (array $mocks, bool $validUtf
         KlicException::class,
     ],
 ]);
+
+it('keeps an Aanvraag object out of the trace', function (): void {
+    MockClient::global([SubmitAanvraag::class => MockResponse::make(['validatiemeldingen' => [['code' => 'COR9004']]], 422)]);
+    $adres  = new Adres(Landcode::NL, 'Geheimstraat', 1, 'Hoorn');
+    $partij = new Partij('Bedrijf Jansen', new Contactpersoon('Jan', '06', 'jan@example.test'), $adres);
+    $thrown = null;
+
+    try {
+        klic()->submit(new Aanvraag('post-1', AanvraagSoort::Calamiteitenmelding, 'Tuin Jansen', $partij, '1', $adres, []));
+    } catch (Throwable $thrown) {
+    }
+
+    expect($thrown)->toBeInstanceOf(ApiException::class);
+
+    foreach (['Jansen', 'jan@example.test', 'Geheimstraat'] as $fragment) {
+        expect(str_contains(reachableStrings($thrown->getTrace()), $fragment))->toBeFalse("trace contains {$fragment}");
+    }
+});
 
 it('names the network error of an unreachable partner', function (): void {
     MockClient::global([DownloadLevering::class => timeout()]);

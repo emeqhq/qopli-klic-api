@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Qopli\KlicApi\Data\Belang;
+use Qopli\KlicApi\Data\Contactpersoon;
+use Qopli\KlicApi\Data\Netbeheerder;
 use Qopli\KlicApi\Enums\AanvraagStatus;
 use Qopli\KlicApi\Exceptions\ApiException;
 use Qopli\KlicApi\Exceptions\KlicException;
@@ -123,4 +126,35 @@ it('never sends anything to an untrusted pollUrl', function (string $url): void 
     'idn look-alike'  => 'https://service10.kаdaster.nl/x',
     'relative'        => '/gebiedsinformatieaanvragen/1/resultaat',
     'other kadaster'  => 'https://www.kadaster.nl/x',
+]);
+
+it('returns who to call in an emergency', function (): void {
+    $belang = ['alleenInInformatiepolygoon' => false, 'contactAanvraag' => ['naam' => 'KLICINFO', 'telefoon' => '0883456789', 'email' => 'klic.testers@kadaster.nl']];
+    mockResultaat([
+        'postId'                      => 'post-1',
+        'status'                      => 'Aangenomen',
+        'giAanvraagIds'               => [['giAanvraagId' => 'gia-1']],
+        'belanghebbendeNetbeheerders' => [
+            ['organisatieNaam' => 'Netbeheerder 1', 'belangen' => [[...$belang, 'isBeheerderVeiligheidsgebied' => true]]],
+            ['organisatieNaam' => 'Test Gas Bedrijf', 'belangen' => [[...$belang, 'themas' => ['http://definities.geostandaarden.nl/imkl2015/id/waarde/Thema/gasHogeDruk']]]],
+        ],
+    ]);
+
+    $contact = new Contactpersoon('KLICINFO', '0883456789', 'klic.testers@kadaster.nl');
+
+    expect(klic()->resultaat(POLL_URL)?->belanghebbendeNetbeheerders)->toEqual([
+        new Netbeheerder('Netbeheerder 1', [new Belang(false, true, [], $contact)]),
+        new Netbeheerder('Test Gas Bedrijf', [new Belang(false, false, ['gasHogeDruk'], $contact)]),
+    ]);
+});
+
+it('refuses netbeheerders outside the specification', function (mixed $belangen): void {
+    mockResultaat(['postId' => 'post-1', 'status' => 'Aangenomen', 'belanghebbendeNetbeheerders' => [['organisatieNaam' => 'X', 'belangen' => $belangen]]]);
+
+    expect(fn () => klic()->resultaat(POLL_URL))->toThrow(KlicException::class, 'onverwacht antwoord');
+})->with([
+    'belangen is text'  => ['x'],
+    'contact is text'   => [[['contactAanvraag' => 'x']]],
+    'themas is text'    => [[['themas' => 'x']]],
+    'thema is a number' => [[['themas' => [1]]]],
 ]);

@@ -48,5 +48,7 @@ HTTP 404 betekent dat de aanvraag (nog) niet bekend is.
 - `validatiemeldingen`: `[{ gradatie, code, omschrijving, jsonPointer }]`. `gradatie` is
   `ERROR` of `WARNING`; alleen een `WARNING` blokkeert niet. Bij een geraakt
   veiligheidsgebied komt `WAR0001` mee.
-- `belanghebbendeNetbeheerders`: alleen bij een calamiteitenmelding. De SDK geeft dit
-  veld niet door.
+- `belanghebbendeNetbeheerders`: alleen bij een calamiteitenmelding. De SDK geeft door:
+  `organisatieNaam` en per belang `alleenInInformatiepolygoon`,
+  `isBeheerderVeiligheidsgebied`, `themas` (zonder URI) en `contactAanvraag` met `naam`,
+  `telefoon` en `email`. Het zijn persoonsgegevens: niet loggen.
