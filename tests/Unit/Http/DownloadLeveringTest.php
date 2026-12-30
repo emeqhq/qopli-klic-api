@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
+use GuzzleHttp\Psr7\PumpStream;
+use Psr\Http\Message\ResponseFactoryInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamFactoryInterface;
 use Qopli\KlicApi\Exceptions\ApiException;
 use Qopli\KlicApi\Exceptions\KlicException;
+use Qopli\KlicApi\Exceptions\TransportException;
 use Qopli\KlicApi\Http\Request\DownloadLevering;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
@@ -29,6 +34,27 @@ it('downloads the zip without the token', function (): void {
         ->and($mock->getLastPendingRequest()->config()->get('allow_redirects'))->toBeFalse()
         ->and(bearersSent($mock))->toBe([null]);
 });
+
+it('streams the zip instead of keeping it in a temporary file', function (): void {
+    $mock = MockClient::global([DownloadLevering::class => MockResponse::make(ZIP, headers: ['Content-Length' => '8'])]);
+    $zip  = klic()->downloadLevering(ZIP_URL);
+
+    expect($mock->getLastPendingRequest()->config()->get('stream'))->toBeTrue()
+        ->and($zip->getSize())->toBe(8)
+        ->and($zip->getContents())->toBe(ZIP);
+});
+
+it('reports a line that falls silent as a transport error', function (int $status): void {
+    MockClient::global([DownloadLevering::class => new class ([], $status) extends MockResponse {
+        public function createPsrResponse(ResponseFactoryInterface $responseFactory, StreamFactoryInterface $streamFactory): ResponseInterface
+        {
+            return parent::createPsrResponse($responseFactory, $streamFactory)
+                ->withBody(new PumpStream(static fn () => throw new RuntimeException('Read timed out')));
+        }
+    }]);
+
+    expect(fn () => klic()->downloadLevering(ZIP_URL))->toThrow(TransportException::class);
+})->with([200, 404]);
 
 it('tries once more with the token when the api host asks for it', function (int $status): void {
     $mock = MockClient::global([MockResponse::make('', $status), MockResponse::make(ZIP)]);

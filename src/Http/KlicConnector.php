@@ -38,6 +38,7 @@ class KlicConnector extends Connector
     {
         return [
             'timeout'         => $this->timeoutSeconds,
+            'read_timeout'    => $this->timeoutSeconds,
             'allow_redirects' => false,
         ];
     }

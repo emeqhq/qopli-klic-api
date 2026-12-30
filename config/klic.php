@@ -28,7 +28,10 @@ return [
     'http' => [
         'timeout' => 30,
 
-        'download_timeout' => 300,
+        /*
+         * Hoogste aantal seconden zonder nieuwe data tijdens een download, niet de totale duur.
+         */
+        'download_timeout' => 30,
     ],
 
 ];

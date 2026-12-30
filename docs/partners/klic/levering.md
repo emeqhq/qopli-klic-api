@@ -44,4 +44,4 @@ geheim: het voorbeeld heeft `/download/public/` in het pad.
 
 De SDK volgt alleen https-URL's op `kadaster.nl` en geen redirects. Hij vraagt de zip
 eerst zonder token. Alleen op `service10.kadaster.nl` probeert hij het na 401 of 403 nog
-één keer met token.
+één keer met token. De SDK streamt de zip en zet hem niet op schijf.

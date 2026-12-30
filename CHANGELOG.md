@@ -2,6 +2,14 @@
 
 Alle noemenswaardige wijzigingen aan `qopli/klic-api`. Volgt [Keep a Changelog](https://keepachangelog.com/nl/1.1.0/) en [Semantic Versioning](https://semver.org/lang/nl/).
 
+## [0.3.1] - 2026-12-30
+
+### Fixed
+- `Klic::downloadLevering()` leest rechtstreeks van het Kadaster. Eerder kwam een zip boven 2 MB eerst in een tijdelijk bestand op schijf. De stream is daardoor één keer te lezen, zonder `rewind()`. `getSize()` geeft de grootte als het Kadaster die meestuurt.
+
+### Changed
+- `klic.http.download_timeout` telt seconden zonder nieuwe data en staat standaard op 30.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

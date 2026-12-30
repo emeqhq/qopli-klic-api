@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Qopli\KlicApi;
 
+use GuzzleHttp\Psr7\AppendStream;
+use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Config\Repository as Config;
 use JsonException;
@@ -28,6 +31,7 @@ use Qopli\KlicApi\Http\Request\GetAanvraag;
 use Qopli\KlicApi\Http\Request\GetLeveringen;
 use Qopli\KlicApi\Http\Request\GetResultaat;
 use Qopli\KlicApi\Http\Request\SubmitAanvraag;
+use RuntimeException;
 use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Http\Auth\TokenAuthenticator;
 use Saloon\Http\Request;
@@ -167,7 +171,9 @@ class Klic
 
     /**
      * Downloadt de zip van een levering. Of het token nodig is staat niet in de documentatie:
-     * eerst zonder, en alleen op de API-host na 401 of 403 nog één keer met.
+     * eerst zonder, en alleen op de API-host na 401 of 403 nog één keer met. De stream leest
+     * rechtstreeks van het Kadaster en is één keer te lezen. Stopt het Kadaster te vroeg, dan
+     * gooit `read()` een RuntimeException of eindigt de stream gewoon: vergelijk met `getSize()`.
      *
      * @throws KlicException
      */
@@ -180,19 +186,28 @@ class Klic
             $response = $this->send($request, 'download');
         }
 
-        if (200 !== $response->status()) {
-            throw ApiException::fromResponse('download', $response->status(), $this->decode($response));
+        try {
+            if (200 !== $response->status()) {
+                throw ApiException::fromResponse('download', $response->status(), $this->decode($response));
+            }
+
+            $zip   = $response->stream();
+            $start = Utils::copyToString($zip, 2);
+        } catch (KlicException $e) {
+            throw $e;
+        } catch (RuntimeException $e) {
+            throw TransportException::during('download', $e);
         }
 
-        $zip = $response->stream();
-
-        if ('PK' !== $zip->read(2)) {
+        if ('PK' !== $start) {
             throw KlicException::unexpectedResponse('download', 'geen zipbestand');
         }
 
-        $zip->rewind();
+        $size = $response->header('Content-Length');
 
-        return $zip;
+        return FnStream::decorate(new AppendStream([Utils::streamFor($start), $zip]), [
+            'getSize' => static fn (): ?int => is_numeric($size) ? (int) $size : null,
+        ]);
     }
 
     private function get(Request $request, string $operation): mixed

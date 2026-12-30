@@ -42,4 +42,12 @@ final class DownloadLevering extends Request
             'Accept' => '*/*',
         ];
     }
+
+    /** Zonder `stream` zet Guzzle een groot bestand eerst in een tijdelijk bestand op schijf. */
+    protected function defaultConfig(): array
+    {
+        return [
+            'stream' => true,
+        ];
+    }
 }

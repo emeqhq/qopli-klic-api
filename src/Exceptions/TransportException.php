@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Qopli\KlicApi\Exceptions;
 
-use Saloon\Exceptions\Request\FatalRequestException;
 use SensitiveParameter;
+use Throwable;
 
 /**
  * Het Kadaster was niet bereikbaar. De oorspronkelijke fout gaat bewust niet mee als
@@ -13,7 +13,7 @@ use SensitiveParameter;
  */
 final class TransportException extends KlicException
 {
-    public static function during(string $operation, #[SensitiveParameter] FatalRequestException $cause): self
+    public static function during(string $operation, #[SensitiveParameter] Throwable $cause): self
     {
         preg_match('/^cURL error (\d+)/', $cause->getMessage(), $matches);
 
